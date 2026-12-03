@@ -121,6 +121,17 @@ All 11 external subsystems are mapped onto non-overlapping Morpho and Arduino he
 
 :::
 
+### 3.1 Planned Carrier PCB (Semester 2) {#carrier-pcb}
+
+Semester 1 bench testing used jumper wires on the NUCLEO-F446RE headers. For Semester 2, a custom carrier PCB has been laid out in KiCad to seat the Nucleo board on its Morpho and Arduino headers and break out the peripheral buses to dedicated headers (`J1` IMU, `J2` CAN, `J3` BMS, `J4` Relay and `J5` Stepper). Fabrication and board bring-up are planned for Semester 2.
+
+<ModelViewer
+  src="./assets/models/pcb-stm32.glb"
+  :height="420"
+  alt="Interactive 3D model of the planned STM32 NUCLEO-F446RE carrier PCB"
+  caption="Figure 5.2.1b: Interactive 3D model of the planned STM32 NUCLEO-F446RE carrier PCB (Semester 2), showing the Nucleo headers and peripheral connectors J1–J5."
+/>
+
 **Related documentation:** [STM32 Firmware Architecture & Control →](./stm32-firmware.md) · [Motor Drivetrain Calculations →](../hilbert/motor-drivetrain-calculation.md) · [Steering Kinematics →](../hilbert/steering-kinematics.md) · [Electrical Components List →](../bryan/components-list.md)
 
 <!-- #endregion report -->
