@@ -1,0 +1,63 @@
+{
+  "configById": {
+    "fod-hunter-gcs.FOD Hunter: Status Bar!top": {
+      "stateTopic": "/stm32/state",
+      "batteryTopic": "/battery_state",
+      "odomTopic": "/odom",
+      "stateTimeoutMs": 1500,
+      "batteryTimeoutMs": 4000
+    },
+    "fod-hunter-gcs.FOD Hunter: Runway Map!map": {
+      "odomTopic": "/odom",
+      "actualPathTopic": "/ugv/path",
+      "plannedPathTopic": "/plan",
+      "gpsTopic": "/fix",
+      "stateTopic": "/stm32/state",
+      "fodTopic": "/fod/detections",
+      "pathResetTopic": "/ugv/path_reset"
+    },
+    "Image!cam": {
+      "imageMode": {
+        "imageTopic": "/camera/image_raw/compressed"
+      },
+      "foxglovePanelTitle": "Live Runway Camera (/camera/image_raw/compressed)"
+    },
+    "fod-hunter-gcs.FOD Hunter: FOD Inspection!fod_summary": {
+      "fodTopic": "/fod/detections",
+      "pathTopic": "/ugv/path",
+      "compactSummary": true
+    },
+    "fod-hunter-gcs.FOD Hunter: Drive Control!teleop": {
+      "cmdVelTopic": "/cmd_vel",
+      "modeCmdTopic": "/stm32/mode_cmd",
+      "stateTopic": "/stm32/state",
+      "maxLinearMps": 0.45,
+      "maxAngularRadps": 0.75,
+      "publishHz": 10
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": { "speed": 1 },
+  "layout": {
+    "direction": "column",
+    "splitPercentage": 8,
+    "first": "fod-hunter-gcs.FOD Hunter: Status Bar!top",
+    "second": {
+      "direction": "row",
+      "splitPercentage": 60,
+      "first": "fod-hunter-gcs.FOD Hunter: Runway Map!map",
+      "second": {
+        "direction": "column",
+        "splitPercentage": 36,
+        "first": "Image!cam",
+        "second": {
+          "direction": "column",
+          "splitPercentage": 38,
+          "first": "fod-hunter-gcs.FOD Hunter: FOD Inspection!fod_summary",
+          "second": "fod-hunter-gcs.FOD Hunter: Drive Control!teleop"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "configById": {
+    "fod-hunter-gcs.FOD Hunter: Status Bar!top": {
+      "stateTopic": "/stm32/state",
+      "batteryTopic": "/battery_state",
+      "odomTopic": "/odom"
+    },
+    "fod-hunter-gcs.FOD Hunter: System Health!health": {},
+    "RawMessages!state_raw": {
+      "topicPath": "/stm32/state",
+      "foxglovePanelTitle": "Raw /stm32/state"
+    },
+    "RawMessages!bms_raw": {
+      "topicPath": "/battery_state",
+      "foxglovePanelTitle": "Raw /battery_state"
+    },
+    "RawMessages!imu_raw": {
+      "topicPath": "/imu/data",
+      "foxglovePanelTitle": "Raw /imu/data"
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": { "speed": 1 },
+  "layout": {
+    "direction": "column",
+    "splitPercentage": 8,
+    "first": "fod-hunter-gcs.FOD Hunter: Status Bar!top",
+    "second": {
+      "direction": "row",
+      "splitPercentage": 68,
+      "first": "fod-hunter-gcs.FOD Hunter: System Health!health",
+      "second": {
+        "direction": "column",
+        "splitPercentage": 33.3,
+        "first": "RawMessages!state_raw",
+        "second": {
+          "direction": "column",
+          "splitPercentage": 50,
+          "first": "RawMessages!bms_raw",
+          "second": "RawMessages!imu_raw"
+        }
+      }
+    }
+  }
+}

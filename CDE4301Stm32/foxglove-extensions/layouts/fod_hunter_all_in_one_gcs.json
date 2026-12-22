@@ -1,0 +1,175 @@
+{
+  "configById": {
+    "fod-hunter-gcs.FOD Hunter: Status Bar!top": {
+      "stateTopic": "/stm32/state",
+      "batteryTopic": "/battery_state",
+      "odomTopic": "/odom",
+      "stateTimeoutMs": 1500,
+      "batteryTimeoutMs": 4000
+    },
+    "Tab!gcs_tabs": {
+      "activeTabIdx": 0,
+      "tabs": [
+        {
+          "title": "01 Mission Control",
+          "layout": {
+            "direction": "row",
+            "splitPercentage": 60,
+            "first": "fod-hunter-gcs.FOD Hunter: Runway Map!map1",
+            "second": {
+              "direction": "column",
+              "splitPercentage": 36,
+              "first": "Image!cam1",
+              "second": {
+                "direction": "column",
+                "splitPercentage": 36,
+                "first": "fod-hunter-gcs.FOD Hunter: FOD Inspection!fod_sum",
+                "second": "fod-hunter-gcs.FOD Hunter: Drive Control!teleop1"
+              }
+            }
+          }
+        },
+        {
+          "title": "02 Telemetry & IMU",
+          "layout": {
+            "direction": "row",
+            "splitPercentage": 46,
+            "first": {
+              "direction": "column",
+              "splitPercentage": 50,
+              "first": "fod-hunter-gcs.FOD Hunter: IMU Attitude!imu2",
+              "second": "fod-hunter-gcs.FOD Hunter: Battery & BMS!batt2"
+            },
+            "second": {
+              "direction": "column",
+              "splitPercentage": 33.3,
+              "first": "Plot!imu_plot2",
+              "second": {
+                "direction": "column",
+                "splitPercentage": 50,
+                "first": "Plot!motion_plot2",
+                "second": "Plot!batt_plot2"
+              }
+            }
+          }
+        },
+        {
+          "title": "03 System & Health",
+          "layout": {
+            "direction": "row",
+            "splitPercentage": 68,
+            "first": "fod-hunter-gcs.FOD Hunter: System Health!health3",
+            "second": {
+              "direction": "column",
+              "splitPercentage": 33.3,
+              "first": "RawMessages!state_raw3",
+              "second": {
+                "direction": "column",
+                "splitPercentage": 50,
+                "first": "RawMessages!bms_raw3",
+                "second": "RawMessages!imu_raw3"
+              }
+            }
+          }
+        },
+        {
+          "title": "04 FOD Inspection",
+          "layout": {
+            "direction": "column",
+            "splitPercentage": 54,
+            "first": {
+              "direction": "row",
+              "splitPercentage": 56,
+              "first": "fod-hunter-gcs.FOD Hunter: Runway Map!map4",
+              "second": "Image!cam4"
+            },
+            "second": "fod-hunter-gcs.FOD Hunter: FOD Inspection!fod_full4"
+          }
+        },
+        {
+          "title": "05 Camera & Optics",
+          "layout": {
+            "direction": "row",
+            "splitPercentage": 68,
+            "first": "Image!cam5",
+            "second": "Parameters!cam_params5"
+          }
+        }
+      ]
+    },
+    "fod-hunter-gcs.FOD Hunter: Runway Map!map1": {},
+    "fod-hunter-gcs.FOD Hunter: Runway Map!map4": {},
+    "Image!cam1": {
+      "imageMode": { "imageTopic": "/camera/image_raw/compressed" },
+      "foxglovePanelTitle": "Live Runway Camera"
+    },
+    "Image!cam4": {
+      "imageMode": { "imageTopic": "/camera/image_raw/compressed" },
+      "foxglovePanelTitle": "Inspection Camera Feed"
+    },
+    "Image!cam5": {
+      "imageMode": { "imageTopic": "/camera/image_raw/compressed" },
+      "foxglovePanelTitle": "Live Camera Feed (/camera/image_raw/compressed)"
+    },
+    "Parameters!cam_params5": {
+      "title": "Camera & Optics Controls (/camera_stream_node)"
+    },
+    "fod-hunter-gcs.FOD Hunter: FOD Inspection!fod_sum": {
+      "compactSummary": true
+    },
+    "fod-hunter-gcs.FOD Hunter: FOD Inspection!fod_full4": {
+      "compactSummary": false
+    },
+    "fod-hunter-gcs.FOD Hunter: Drive Control!teleop1": {},
+    "fod-hunter-gcs.FOD Hunter: IMU Attitude!imu2": {},
+    "fod-hunter-gcs.FOD Hunter: Battery & BMS!batt2": {},
+    "fod-hunter-gcs.FOD Hunter: System Health!health3": {},
+    "Plot!imu_plot2": {
+      "paths": [
+        { "value": "/imu/data.linear_acceleration.x", "enabled": true, "timestampMethod": "receiveTime", "label": "Accel X (m/s²)", "color": "#e9a35c" },
+        { "value": "/imu/data.linear_acceleration.y", "enabled": true, "timestampMethod": "receiveTime", "label": "Accel Y (m/s²)", "color": "#81a0d8" },
+        { "value": "/imu/data.linear_acceleration.z", "enabled": true, "timestampMethod": "receiveTime", "label": "Accel Z (m/s²)", "color": "#8be0a4" },
+        { "value": "/imu/data.angular_velocity.z", "enabled": true, "timestampMethod": "receiveTime", "label": "Yaw Rate Z (rad/s)", "color": "#e56b6f" }
+      ],
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "followingViewWidth": 30,
+      "foxglovePanelTitle": "IMU Acceleration & Yaw Rate"
+    },
+    "Plot!motion_plot2": {
+      "paths": [
+        { "value": "/stm32/state.data[4]", "enabled": true, "timestampMethod": "receiveTime", "label": "Left RPM Cmd", "color": "#e9a35c" },
+        { "value": "/stm32/state.data[5]", "enabled": true, "timestampMethod": "receiveTime", "label": "Right RPM Cmd", "color": "#8be0a4" },
+        { "value": "/odom.twist.twist.linear.x", "enabled": true, "timestampMethod": "receiveTime", "label": "Linear Vel (m/s)", "color": "#81a0d8" },
+        { "value": "/odom.twist.twist.angular.z", "enabled": true, "timestampMethod": "receiveTime", "label": "Angular Vel (rad/s)", "color": "#e56b6f" }
+      ],
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "followingViewWidth": 30,
+      "foxglovePanelTitle": "Wheel RPM & Chassis Velocity"
+    },
+    "Plot!batt_plot2": {
+      "paths": [
+        { "value": "/battery_state.voltage", "enabled": true, "timestampMethod": "receiveTime", "label": "Pack Voltage (V)", "color": "#e9a35c" },
+        { "value": "/battery_state.current", "enabled": true, "timestampMethod": "receiveTime", "label": "Current (A)", "color": "#81a0d8" },
+        { "value": "/battery_state.temperature", "enabled": true, "timestampMethod": "receiveTime", "label": "BMS Temp (°C)", "color": "#e56b6f" }
+      ],
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "followingViewWidth": 60,
+      "foxglovePanelTitle": "Battery Voltage, Current & Temperature"
+    },
+    "RawMessages!state_raw3": { "topicPath": "/stm32/state", "foxglovePanelTitle": "Raw /stm32/state" },
+    "RawMessages!bms_raw3": { "topicPath": "/battery_state", "foxglovePanelTitle": "Raw /battery_state" },
+    "RawMessages!imu_raw3": { "topicPath": "/imu/data", "foxglovePanelTitle": "Raw /imu/data" }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": { "speed": 1 },
+  "layout": {
+    "direction": "column",
+    "splitPercentage": 8,
+    "first": "fod-hunter-gcs.FOD Hunter: Status Bar!top",
+    "second": "Tab!gcs_tabs"
+  }
+}

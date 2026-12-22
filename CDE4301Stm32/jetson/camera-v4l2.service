@@ -1,0 +1,15 @@
+[Unit]
+Description=ROS 2 V4L2 Global Shutter Camera (720p Wireless Tuned)
+After=network-online.target
+
+[Service]
+Type=simple
+User=asi406
+Environment=ROS_DOMAIN_ID=42
+Environment=RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+ExecStart=/bin/bash -c "source /opt/ros/jazzy/setup.bash && exec python3 /home/asi406/ugv_ws/src/runway_navigation/runway_navigation/camera_stream_node.py --ros-args -p video_device:=/dev/video0 -p width:=1280 -p height:=720 -p fps:=15.0 -p jpeg_quality:=65"
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

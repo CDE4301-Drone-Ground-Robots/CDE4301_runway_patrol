@@ -12,22 +12,22 @@
             "type": "platformio-debug",
             "request": "launch",
             "name": "PIO Debug",
-            "executable": "C:/Users/Gabriel/OneDrive - National University of Singapore/Year 4 Sem 1/CDE4301/STM32/CDE4301Stm32/.pio/build/nucleo_f446re/firmware.elf",
-            "projectEnvName": "nucleo_f446re",
+            "executable": "C:/Users/Gabriel/OneDrive - National University of Singapore/Year 4 Sem 1/CDE4301/STM32/CDE4301Stm32/.pio/build/nucleo_f446re_microros/firmware.elf",
+            "projectEnvName": "nucleo_f446re_microros",
             "toolchainBinDir": "C:/Users/Gabriel/.platformio/packages/toolchain-gccarmnoneeabi/bin",
             "internalConsoleOptions": "openOnSessionStart",
             "svdPath": "C:/Users/Gabriel/.platformio/platforms/ststm32/misc/svd/STM32F446x.svd",
             "preLaunchTask": {
                 "type": "PlatformIO",
-                "task": "Pre-Debug"
+                "task": "Pre-Debug (nucleo_f446re_microros)"
             }
         },
         {
             "type": "platformio-debug",
             "request": "launch",
             "name": "PIO Debug (skip Pre-Debug)",
-            "executable": "C:/Users/Gabriel/OneDrive - National University of Singapore/Year 4 Sem 1/CDE4301/STM32/CDE4301Stm32/.pio/build/nucleo_f446re/firmware.elf",
-            "projectEnvName": "nucleo_f446re",
+            "executable": "C:/Users/Gabriel/OneDrive - National University of Singapore/Year 4 Sem 1/CDE4301/STM32/CDE4301Stm32/.pio/build/nucleo_f446re_microros/firmware.elf",
+            "projectEnvName": "nucleo_f446re_microros",
             "toolchainBinDir": "C:/Users/Gabriel/.platformio/packages/toolchain-gccarmnoneeabi/bin",
             "internalConsoleOptions": "openOnSessionStart",
             "svdPath": "C:/Users/Gabriel/.platformio/platforms/ststm32/misc/svd/STM32F446x.svd"
@@ -36,8 +36,8 @@
             "type": "platformio-debug",
             "request": "launch",
             "name": "PIO Debug (without uploading)",
-            "executable": "C:/Users/Gabriel/OneDrive - National University of Singapore/Year 4 Sem 1/CDE4301/STM32/CDE4301Stm32/.pio/build/nucleo_f446re/firmware.elf",
-            "projectEnvName": "nucleo_f446re",
+            "executable": "C:/Users/Gabriel/OneDrive - National University of Singapore/Year 4 Sem 1/CDE4301/STM32/CDE4301Stm32/.pio/build/nucleo_f446re_microros/firmware.elf",
+            "projectEnvName": "nucleo_f446re_microros",
             "toolchainBinDir": "C:/Users/Gabriel/.platformio/packages/toolchain-gccarmnoneeabi/bin",
             "internalConsoleOptions": "openOnSessionStart",
             "svdPath": "C:/Users/Gabriel/.platformio/platforms/ststm32/misc/svd/STM32F446x.svd",

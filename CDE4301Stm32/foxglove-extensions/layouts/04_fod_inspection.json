@@ -1,0 +1,48 @@
+{
+  "configById": {
+    "fod-hunter-gcs.FOD Hunter: Status Bar!top": {
+      "stateTopic": "/stm32/state",
+      "batteryTopic": "/battery_state",
+      "odomTopic": "/odom"
+    },
+    "fod-hunter-gcs.FOD Hunter: Runway Map!map": {
+      "odomTopic": "/odom",
+      "actualPathTopic": "/ugv/path",
+      "plannedPathTopic": "/plan",
+      "gpsTopic": "/fix",
+      "stateTopic": "/stm32/state",
+      "fodTopic": "/fod/detections",
+      "pathResetTopic": "/ugv/path_reset"
+    },
+    "Image!cam": {
+      "imageMode": {
+        "imageTopic": "/camera/image_raw/compressed"
+      },
+      "foxglovePanelTitle": "Inspection Camera Feed"
+    },
+    "fod-hunter-gcs.FOD Hunter: FOD Inspection!fod_full": {
+      "fodTopic": "/fod/detections",
+      "pathTopic": "/ugv/path",
+      "compactSummary": false
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": { "speed": 1 },
+  "layout": {
+    "direction": "column",
+    "splitPercentage": 8,
+    "first": "fod-hunter-gcs.FOD Hunter: Status Bar!top",
+    "second": {
+      "direction": "column",
+      "splitPercentage": 54,
+      "first": {
+        "direction": "row",
+        "splitPercentage": 56,
+        "first": "fod-hunter-gcs.FOD Hunter: Runway Map!map",
+        "second": "Image!cam"
+      },
+      "second": "fod-hunter-gcs.FOD Hunter: FOD Inspection!fod_full"
+    }
+  }
+}

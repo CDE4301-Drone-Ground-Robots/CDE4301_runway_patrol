@@ -21,6 +21,9 @@
  */
 
 #include "main.h"
+#include "bno055.h"
+#include "jbd_bms.h"
+#include "serial_proto.h"
 #include "stepper.h"
 #include "usbh_core.h"
 #include "usbh_hid.h"
@@ -59,8 +62,8 @@ volatile float    g_stepper_travel_mm     = 110.0f;   /* Full stroke travel dist
 #elif defined(USE_POWER_PRESET_3)
   /* PRESET 3: 32V 10.4A Benchtop Power Supply (Current-Safe Mode) */
   #define CONFIG_MOTOR_MAX_RPM             25       /* Safe controllable top speed (~0.34 m/s) */
-  #define CONFIG_MOTOR_ACCEL_RPM_PER_SEC   40.0f    /* Ramping acceleration (RPM/s) */
-  #define CONFIG_MOTOR_DECEL_RPM_PER_SEC   40.0f    /* Software braking ramp (RPM/s) */
+  #define CONFIG_MOTOR_ACCEL_RPM_PER_SEC   35.0f    /* Ramping acceleration (RPM/s) */
+  #define CONFIG_MOTOR_DECEL_RPM_PER_SEC   28.0f    /* Software braking ramp (RPM/s) */
   #define CONFIG_DRIVER_HW_ACCEL_MS        300      /* Driver internal acceleration profile (ms) */
   #define CONFIG_DRIVER_HW_DECEL_MS        200      /* Driver decel profile (ms) */
   #define CONFIG_DEFAULT_TURN_OMEGA_RAD_S  0.45f    /* Scrub-safe angular velocity (rad/s) */
@@ -104,6 +107,11 @@ volatile float   g_min_turn_radius        = CONFIG_MIN_TURN_RADIUS;
 
 /* --- 1.8 Diagnostic Options --- */
 #define DEBUG_RAW_GAMEPAD_REPORTS  0       /* 1 = Print raw HID packet hex bytes to UART */
+#define ENABLE_ASCII_DEBUG_PRINT   0       /* 0 = Pure binary custom packets on USART2, 1 = ASCII printf */
+#define PROTO_ROBOT_TELEM_MS       50      /* 20 Hz binary robot telemetry packet */
+#define PROTO_IMU_TELEM_MS         50      /* 20 Hz binary IMU telemetry packet */
+#define PROTO_BMS_TELEM_MS         500     /* 2 Hz binary BMS summary packet */
+#define PROTO_BMS_CELLS_MS         1000    /* 1 Hz binary BMS cell voltages packet */
 
 /* Gamepad Button Bitmask Definitions */
 #define BTN_A                      0x0001
@@ -127,7 +135,9 @@ volatile float   g_min_turn_radius        = CONFIG_MIN_TURN_RADIUS;
 
 /* Hardware Peripheral Handles */
 CAN_HandleTypeDef   hcan1;
-UART_HandleTypeDef  huart2;
+I2C_HandleTypeDef   hi2c1;  /* Adafruit BNO055 IMU (PB6 SCL / PB7 SDA, 100 kHz) */
+UART_HandleTypeDef  huart1; /* JBD Smart BMS (PA9 TX / PA10 RX, 9600 8N1) */
+UART_HandleTypeDef  huart2; /* Jetson Custom Serial Protocol (PA2 TX / PA3 RX, 115200 8N1) */
 USBH_HandleTypeDef  hUsbHostFS;
 
 /* Robot System State Enumeration */
@@ -208,6 +218,10 @@ static int32_t active_right_rpm         = 0;
 /* Periodic Timers */
 static uint32_t last_can_tx_tick        = 0;
 static uint32_t last_telemetry_tick     = 0;
+static uint32_t last_proto_robot_tick   = 0;
+static uint32_t last_proto_imu_tick     = 0;
+static uint32_t last_proto_bms_tick     = 0;
+static uint32_t last_proto_cells_tick   = 0;
 
 /* Stepper Actuator State */
 static uint8_t stepper_is_lowered       = 0; /* 0 = Retracted (Home), 1 = Lowered (110 mm) */
@@ -269,7 +283,18 @@ int     __io_putchar(int ch);
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_CAN1_Init(void);
+static void MX_I2C1_Init(void);
+static void MX_USART1_UART_Init(void);
 static void MX_USART2_UART_Init(void);
+static void Send_Robot_Telem_Packet(void);
+static void Send_Imu_Telem_Packet(void);
+static void Send_Bms_Telem_Packet(void);
+static void Send_Bms_Cells_Packet(void);
+static void Serial_OnCmdVel(float vx_m_s, float wz_rad_s);
+static void Serial_OnCmdWheelRpm(int32_t left_rpm, int32_t right_rpm);
+static void Serial_OnCmdSystem(uint8_t subcmd);
+static void Serial_OnCmdActuator(uint8_t subcmd);
+static void Serial_OnCmdPing(void);
 static void USBH_UserProcess(USBH_HandleTypeDef *phost, uint8_t id);
 void USBH_HID_EventCallback(USBH_HandleTypeDef *phost);
 void Error_Handler(void);
@@ -309,8 +334,10 @@ uint8_t Robot_Set_CmdVel(float vx_m_s, float wz_rad_s) {
     return 0;
   }
 
-  /* Auto-arm if previously in watchdog stop */
-  if (robot_state == ROBOT_STATE_WATCHDOG_STOP || robot_state == ROBOT_STATE_INIT) {
+  /* Auto-arm if previously in watchdog stop, init, or disconnected (no gamepad) */
+  if (robot_state == ROBOT_STATE_WATCHDOG_STOP ||
+      robot_state == ROBOT_STATE_INIT ||
+      robot_state == ROBOT_STATE_DISCONNECTED) {
     robot_state = ROBOT_STATE_READY;
   }
 
@@ -366,6 +393,12 @@ uint8_t Robot_Set_CmdVel(float vx_m_s, float wz_rad_s) {
 uint8_t Robot_Set_Wheel_RPM(int32_t left_rpm, int32_t right_rpm) {
   if (robot_state == ROBOT_STATE_ESTOP_LATCHED || robot_state == ROBOT_STATE_CAN_FAULT) {
     return 0;
+  }
+
+  if (robot_state == ROBOT_STATE_WATCHDOG_STOP ||
+      robot_state == ROBOT_STATE_INIT ||
+      robot_state == ROBOT_STATE_DISCONNECTED) {
+    robot_state = ROBOT_STATE_READY;
   }
 
   /* Clamp setpoints to maximum RPM */
@@ -1044,12 +1077,167 @@ uint8_t Parse_Gamepad_Report(uint8_t *data, uint16_t len,
  * @brief  Retargets standard printf to USART2 (ST-Link Virtual COM Port @ 115200 Baud).
  */
 int __io_putchar(int ch) {
+#if ENABLE_ASCII_DEBUG_PRINT
   if (ch == '\n') {
     uint8_t cr = '\r';
     HAL_UART_Transmit(&huart2, &cr, 1, 10);
   }
   HAL_UART_Transmit(&huart2, (uint8_t *)&ch, 1, 10);
+#else
+  (void)ch;
+#endif
   return ch;
+}
+
+/* ==============================================================================
+ * SECTION 5.5: CUSTOM SERIAL PROTOCOL HANDLERS (JETSON <-> STM32)
+ * ==============================================================================
+ */
+
+static void Send_Robot_Telem_Packet(void) {
+  Proto_TelemRobot_t pkt;
+  memset(&pkt, 0, sizeof(pkt));
+
+  ZLAC_NodeStatus_t *n1 = ZLAC8015D_GetNodeStatus(ZLAC_NODE_ID_1);
+  ZLAC_NodeStatus_t *n2 = ZLAC8015D_GetNodeStatus(ZLAC_NODE_ID_2);
+  const JBD_BMS_Data_t *bms = JBD_BMS_GetData();
+
+  uint8_t flags = 0;
+  if (stepper_is_lowered)         flags |= (1U << 0);
+  if (Stepper_IsBusy())           flags |= (1U << 1);
+  if (n1 && n1->online)           flags |= (1U << 2);
+  if (n1 && n1->has_fault)        flags |= (1U << 3);
+  if (n2 && n2->online)           flags |= (1U << 4);
+  if (n2 && n2->has_fault)        flags |= (1U << 5);
+
+  pkt.uptime_ms        = HAL_GetTick();
+  pkt.robot_state      = (uint8_t)robot_state;
+  pkt.drive_mode       = (uint8_t)current_drive_mode;
+  pkt.control_source   = (uint8_t)current_control_source;
+  pkt.flags            = flags;
+  pkt.linear_v_m_s     = commanded_linear_v_m_s;
+  pkt.angular_wz_rad_s = commanded_omega_rad_s;
+  pkt.target_left_rpm  = (int16_t)target_left_rpm;
+  pkt.target_right_rpm = (int16_t)target_right_rpm;
+  pkt.active_left_rpm  = (int16_t)active_left_rpm;
+  pkt.active_right_rpm = (int16_t)active_right_rpm;
+  pkt.motor_max_rpm    = (uint16_t)g_motor_max_rpm;
+  pkt.bms_rx_count     = bms ? bms->rx_count : 0U;
+
+  SerialProto_SendRobotTelem(&pkt);
+}
+
+static void Send_Bms_Telem_Packet(void) {
+  const JBD_BMS_Data_t *bms = JBD_BMS_GetData();
+  if (!bms) return;
+
+  Proto_TelemBms_t pkt;
+  memset(&pkt, 0, sizeof(pkt));
+
+  pkt.valid            = bms->valid;
+  pkt.soc_pct          = bms->soc_pct;
+  pkt.fet_status       = bms->fet_status;
+  pkt.num_cells        = bms->num_cells;
+  pkt.voltage_cV       = bms->voltage_cV;
+  pkt.current_cA       = bms->current_cA;
+  pkt.rem_cap_cAh      = bms->rem_cap_cAh;
+  pkt.nom_cap_cAh      = bms->nom_cap_cAh;
+  pkt.cycles           = bms->cycles;
+  pkt.protection_flags = bms->protection_flags;
+  pkt.num_ntc          = bms->num_ntc;
+  pkt.sw_version       = bms->sw_version;
+  for (uint8_t i = 0; i < JBD_BMS_MAX_NTC; i++) {
+    pkt.temp_dC[i] = bms->temp_dC[i];
+  }
+  pkt.last_rx_age_ms = (bms->rx_count > 0U) ? (HAL_GetTick() - bms->last_rx_tick) : 0xFFFFFFFFU;
+
+  SerialProto_SendBmsTelem(&pkt);
+}
+
+static void Send_Bms_Cells_Packet(void) {
+  const JBD_BMS_Data_t *bms = JBD_BMS_GetData();
+  if (!bms || !bms->cells_valid || bms->num_cells == 0U) return;
+  SerialProto_SendBmsCells(bms->num_cells, bms->cell_mv);
+}
+
+static void Send_Imu_Telem_Packet(void) {
+  const BNO055_Data_t *imu = BNO055_GetData();
+  if (!imu) return;
+
+  Proto_TelemImu_t pkt;
+  pkt.valid       = imu->valid;
+  pkt.calib_stat  = imu->calib_stat;
+  pkt.quat_w      = imu->quat_w;
+  pkt.quat_x      = imu->quat_x;
+  pkt.quat_y      = imu->quat_y;
+  pkt.quat_z      = imu->quat_z;
+  pkt.gyro_x      = imu->gyro_x;
+  pkt.gyro_y      = imu->gyro_y;
+  pkt.gyro_z      = imu->gyro_z;
+  pkt.accel_x     = imu->accel_x;
+  pkt.accel_y     = imu->accel_y;
+  pkt.accel_z     = imu->accel_z;
+  pkt.heading_d16 = imu->heading_d16;
+  pkt.roll_d16    = imu->roll_d16;
+  pkt.pitch_d16   = imu->pitch_d16;
+  SerialProto_SendImuTelem(&pkt);
+}
+
+static void Serial_OnCmdVel(float vx_m_s, float wz_rad_s) {
+  current_control_source = CONTROL_SOURCE_ROS;
+  Robot_Set_CmdVel(vx_m_s, wz_rad_s);
+}
+
+static void Serial_OnCmdWheelRpm(int32_t left_rpm, int32_t right_rpm) {
+  current_control_source = CONTROL_SOURCE_ROS;
+  Robot_Set_Wheel_RPM(left_rpm, right_rpm);
+}
+
+static void Serial_OnCmdSystem(uint8_t subcmd) {
+  switch (subcmd) {
+    case PROTO_SYS_ESTOP:
+      Robot_Emergency_Stop();
+      break;
+    case PROTO_SYS_CLEAR_ENABLE:
+      Robot_Clear_Faults_And_Enable();
+      break;
+    case PROTO_SYS_CTRL_STOP:
+      Robot_Controlled_Stop();
+      break;
+    case PROTO_SYS_SRC_ROS:
+      Robot_Set_Control_Source(CONTROL_SOURCE_ROS);
+      break;
+    case PROTO_SYS_SRC_GAMEPAD:
+      Robot_Set_Control_Source(CONTROL_SOURCE_GAMEPAD);
+      break;
+    default:
+      break;
+  }
+}
+
+static void Serial_OnCmdActuator(uint8_t subcmd) {
+  switch (subcmd) {
+    case PROTO_ACT_STOP:
+      Robot_Actuator_Stop();
+      break;
+    case PROTO_ACT_LOWER:
+      Robot_Actuator_Lower();
+      break;
+    case PROTO_ACT_RETRACT:
+      Robot_Actuator_Retract();
+      break;
+    case PROTO_ACT_TOGGLE:
+      Robot_Actuator_Toggle();
+      break;
+    default:
+      break;
+  }
+}
+
+static void Serial_OnCmdPing(void) {
+  Send_Robot_Telem_Packet();
+  Send_Bms_Telem_Packet();
+  Send_Bms_Cells_Packet();
 }
 
 /**
@@ -1115,9 +1303,22 @@ int main(void) {
   HAL_Init();
   SystemClock_Config();
   MX_GPIO_Init();
+  MX_I2C1_Init();
+  MX_USART1_UART_Init();
   MX_USART2_UART_Init();
   MX_CAN1_Init();
   Stepper_Init();
+
+  /* Initialize JBD BMS (USART1) & Custom Serial Protocol (USART2) */
+  JBD_BMS_Init(&huart1);
+  const SerialProto_Callbacks_t serial_cbs = {
+    .on_cmd_vel       = Serial_OnCmdVel,
+    .on_cmd_wheel_rpm = Serial_OnCmdWheelRpm,
+    .on_cmd_system    = Serial_OnCmdSystem,
+    .on_cmd_actuator  = Serial_OnCmdActuator,
+    .on_cmd_ping      = Serial_OnCmdPing
+  };
+  SerialProto_Init(&huart2, &serial_cbs);
 
   /* Welcome Banner */
   printf("\r\n======================================================================\r\n");
@@ -1171,6 +1372,9 @@ int main(void) {
   robot_state = ROBOT_STATE_DISCONNECTED;
   printf(">>> System initialized. Connect controller dongle or send ROS commands.\r\n\r\n");
 
+  /* Initialize Adafruit BNO085 IMU right before super-loop so reports are drained immediately */
+  BNO055_Init(&hi2c1);
+
   uint32_t led_tick = 0;
 
   /* ============================================================================
@@ -1191,6 +1395,11 @@ int main(void) {
 
     /* Step 1: Maintain USB Host state machine */
     USBH_Process(&hUsbHostFS);
+
+    /* Step 1.5: Service Custom Serial Protocol (USART2), JBD BMS (USART1) & BNO055 IMU (I2C1) */
+    SerialProto_PollRx();
+    JBD_BMS_Update();
+    BNO055_Update();
 
     /* Step 2: Ingest CAN feedback & driver statuswords */
     Process_Incoming_CAN();
@@ -1306,6 +1515,20 @@ int main(void) {
       }
     }
 
+    /* Step 4.5: ROS/Serial Watchdog Check (500 ms timeout) */
+    if (current_control_source == CONTROL_SOURCE_ROS && robot_state == ROBOT_STATE_READY) {
+      if (last_ros_cmd_tick > 0 && (HAL_GetTick() - last_ros_cmd_tick >= ROS_CMD_VEL_TIMEOUT_MS)) {
+        if (target_left_rpm != 0 || target_right_rpm != 0) {
+          target_left_rpm         = 0;
+          target_right_rpm        = 0;
+          commanded_linear_v_m_s  = 0.0f;
+          commanded_linear_v_mm_s = 0.0f;
+          commanded_omega_rad_s   = 0.0f;
+          current_drive_mode      = DRIVE_MODE_STOP;
+        }
+      }
+    }
+
     /* Step 5: Kinematics Setpoint Calculation (Gamepad mode) */
     if (current_control_source == CONTROL_SOURCE_GAMEPAD) {
       if (robot_state == ROBOT_STATE_READY) {
@@ -1344,11 +1567,30 @@ int main(void) {
       }
     }
 
-    /* Step 7: Periodic Telemetry Output (every 100 ms) */
-    if (HAL_GetTick() - last_telemetry_tick >= TELEMETRY_INTERVAL_MS) {
-      last_telemetry_tick = HAL_GetTick();
+    /* Step 7: Periodic Telemetry Output */
+    uint32_t now_telem = HAL_GetTick();
+    if (now_telem - last_proto_robot_tick >= PROTO_ROBOT_TELEM_MS) {
+      last_proto_robot_tick = now_telem;
+      Send_Robot_Telem_Packet();
+    }
+    if (now_telem - last_proto_imu_tick >= PROTO_IMU_TELEM_MS) {
+      last_proto_imu_tick = now_telem;
+      Send_Imu_Telem_Packet();
+    }
+    if (now_telem - last_proto_bms_tick >= PROTO_BMS_TELEM_MS) {
+      last_proto_bms_tick = now_telem;
+      Send_Bms_Telem_Packet();
+    }
+    if (now_telem - last_proto_cells_tick >= PROTO_BMS_CELLS_MS) {
+      last_proto_cells_tick = now_telem;
+      Send_Bms_Cells_Packet();
+    }
+#if ENABLE_ASCII_DEBUG_PRINT
+    if (now_telem - last_telemetry_tick >= TELEMETRY_INTERVAL_MS) {
+      last_telemetry_tick = now_telem;
       Print_Telemetry();
     }
+#endif
 
     /* Step 8: Blue User Button (B1 / PC13) on STM32 Nucleo for manual hardware reset */
     static uint8_t b1_prev_state = GPIO_PIN_SET;
@@ -1415,6 +1657,37 @@ static void MX_CAN1_Init(void) {
 
   if (HAL_CAN_ConfigFilter(&hcan1, &sFilterConfig) != HAL_OK ||
       HAL_CAN_Start(&hcan1) != HAL_OK) {
+    Error_Handler();
+  }
+}
+
+static void MX_I2C1_Init(void) {
+  hi2c1.Instance = I2C1;
+  hi2c1.Init.ClockSpeed = 100000;
+  hi2c1.Init.DutyCycle = I2C_DUTYCYCLE_2;
+  hi2c1.Init.OwnAddress1 = 0;
+  hi2c1.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
+  hi2c1.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
+  hi2c1.Init.OwnAddress2 = 0;
+  hi2c1.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
+  hi2c1.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
+
+  if (HAL_I2C_Init(&hi2c1) != HAL_OK) {
+    Error_Handler();
+  }
+}
+
+static void MX_USART1_UART_Init(void) {
+  huart1.Instance = USART1;
+  huart1.Init.BaudRate = 9600;
+  huart1.Init.WordLength = UART_WORDLENGTH_8B;
+  huart1.Init.StopBits = UART_STOPBITS_1;
+  huart1.Init.Parity = UART_PARITY_NONE;
+  huart1.Init.Mode = UART_MODE_TX_RX;
+  huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  huart1.Init.OverSampling = UART_OVERSAMPLING_16;
+
+  if (HAL_UART_Init(&huart1) != HAL_OK) {
     Error_Handler();
   }
 }
@@ -1518,18 +1791,49 @@ void HAL_CAN_MspInit(CAN_HandleTypeDef *hcan) {
   }
 }
 
+void HAL_I2C_MspInit(I2C_HandleTypeDef *hi2c) {
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+  if (hi2c->Instance == I2C1) {
+    __HAL_RCC_I2C1_CLK_ENABLE();
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+
+    GPIO_InitStruct.Pin = IMU_SCL_PIN | IMU_SDA_PIN;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
+    GPIO_InitStruct.Pull = GPIO_PULLUP;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+    GPIO_InitStruct.Alternate = GPIO_AF4_I2C1;
+    HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+  }
+}
+
 void HAL_UART_MspInit(UART_HandleTypeDef *huart) {
   GPIO_InitTypeDef GPIO_InitStruct = {0};
-  if (huart->Instance == USART2) {
+  if (huart->Instance == USART1) {
+    __HAL_RCC_USART1_CLK_ENABLE();
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+
+    GPIO_InitStruct.Pin = BMS_TX_PIN | BMS_RX_PIN;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull = GPIO_PULLUP;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+    GPIO_InitStruct.Alternate = GPIO_AF7_USART1;
+    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+    HAL_NVIC_SetPriority(USART1_IRQn, 5, 0);
+    HAL_NVIC_EnableIRQ(USART1_IRQn);
+  } else if (huart->Instance == USART2) {
     __HAL_RCC_USART2_CLK_ENABLE();
     __HAL_RCC_GPIOA_CLK_ENABLE();
 
     GPIO_InitStruct.Pin = USART_TX_Pin | USART_RX_Pin;
     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Pull = GPIO_PULLUP;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
     GPIO_InitStruct.Alternate = GPIO_AF7_USART2;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+    HAL_NVIC_SetPriority(USART2_IRQn, 4, 0);
+    HAL_NVIC_EnableIRQ(USART2_IRQn);
   }
 }
 

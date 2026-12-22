@@ -1,0 +1,458 @@
+{
+  "configById": {
+    "Tab!ops_root": {
+      "activeTabIdx": 0,
+      "tabs": [
+        {
+          "title": "Mission Control",
+          "layout": {
+            "direction": "row",
+            "splitPercentage": 62,
+            "first": {
+              "direction": "column",
+              "splitPercentage": 78,
+              "first": "3D!runway_map",
+              "second": {
+                "direction": "row",
+                "splitPercentage": 24,
+                "first": "Indicator!mode",
+                "second": "Image!telemetry_hud"
+              }
+            },
+            "second": {
+              "direction": "column",
+              "splitPercentage": 36,
+              "first": "Image!camera",
+              "second": {
+                "direction": "column",
+                "splitPercentage": 56,
+                "first": {
+                  "direction": "row",
+                  "splitPercentage": 62,
+                  "first": "Image!gg_hud",
+                  "second": {
+                    "direction": "column",
+                    "splitPercentage": 33.3,
+                    "first": "Publish!mode_toggle",
+                    "second": {
+                      "direction": "column",
+                      "splitPercentage": 50,
+                      "first": "Publish!imu_cal",
+                      "second": "Publish!path_reset"
+                    }
+                  }
+                },
+                "second": "Teleop!drive"
+              }
+            }
+          }
+        },
+        {
+          "title": "Telemetry & IMU",
+          "layout": {
+            "direction": "row",
+            "splitPercentage": 36,
+            "first": {
+              "direction": "column",
+              "splitPercentage": 48,
+              "first": "Image!gg_hud_2",
+              "second": {
+                "direction": "column",
+                "splitPercentage": 50,
+                "first": {
+                  "direction": "row",
+                  "splitPercentage": 50,
+                  "first": "Gauge!batt",
+                  "second": "Gauge!rpm"
+                },
+                "second": {
+                  "direction": "row",
+                  "splitPercentage": 50,
+                  "first": "Gauge!curr",
+                  "second": "Gauge!temp"
+                }
+              }
+            },
+            "second": {
+              "direction": "column",
+              "splitPercentage": 33.3,
+              "first": "Plot!imu_accel",
+              "second": {
+                "direction": "column",
+                "splitPercentage": 50,
+                "first": "Plot!imu_yaw_rpm",
+                "second": "Plot!bms_curr"
+              }
+            }
+          }
+        },
+        {
+          "title": "System & Health",
+          "layout": {
+            "direction": "column",
+            "splitPercentage": 24,
+            "first": {
+              "direction": "row",
+              "splitPercentage": 25,
+              "first": "Indicator!drive_state",
+              "second": {
+                "direction": "row",
+                "splitPercentage": 33.3,
+                "first": "Indicator!ros_conn",
+                "second": {
+                  "direction": "row",
+                  "splitPercentage": 50,
+                  "first": "Indicator!bms_ok",
+                  "second": "Indicator!motor_fault"
+                }
+              }
+            },
+            "second": {
+              "direction": "row",
+              "splitPercentage": 33.3,
+              "first": "RawMessages!state_raw",
+              "second": {
+                "direction": "row",
+                "splitPercentage": 50,
+                "first": "RawMessages!bms_raw",
+                "second": "RawMessages!imu_raw"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "3D!runway_map": {
+      "cameraState": {
+        "perspective": false,
+        "distance": 8.0,
+        "phi": 0.001,
+        "thetaOffset": 0,
+        "targetOffset": [1.8, 0.8, 0],
+        "target": [0, 0, 0],
+        "targetOrientation": [0, 0, 0, 1],
+        "fovy": 45,
+        "near": 0.01,
+        "far": 5000
+      },
+      "followMode": "follow-position",
+      "followTf": "odom",
+      "scene": {
+        "backgroundColor": "#111622",
+        "transforms": {
+          "showLabel": false,
+          "editable": false,
+          "enablePreloading": true,
+          "lineWidth": 0,
+          "axisScale": 0
+        }
+      },
+      "transforms": {
+        "frame:odom": { "visible": false },
+        "frame:base_footprint": { "visible": false },
+        "frame:base_link": { "visible": false },
+        "frame:lidar_link": { "visible": false },
+        "frame:imu_link": { "visible": false },
+        "frame:gps_link": { "visible": false },
+        "frame:camera_link": { "visible": false },
+        "frame:camera_optical_link": { "visible": false }
+      },
+      "topics": {
+        "/ugv/path": {
+          "visible": true,
+          "lineWidth": 0.07,
+          "gradient": ["#38bdf8", "#f43f5e"]
+        },
+        "/odom": {
+          "visible": true
+        },
+        "/lidar_points": {
+          "visible": true,
+          "pointSize": 3,
+          "colorMode": "colormap",
+          "colorMap": "turbo"
+        }
+      },
+      "layers": {
+        "grid": {
+          "visible": true,
+          "frameLocked": true,
+          "label": "Runway Grid",
+          "instanceId": "grid",
+          "layerId": "foxglove.Grid",
+          "size": 20,
+          "divisions": 40,
+          "lineWidth": 1,
+          "color": "#263248",
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0]
+        },
+        "urdf": {
+          "visible": true,
+          "frameLocked": true,
+          "label": "UGV Model",
+          "instanceId": "urdf",
+          "layerId": "foxglove.Urdf",
+          "sourceType": "topic",
+          "topic": "/robot_description"
+        }
+      },
+      "publish": {
+        "type": "pose",
+        "poseTopic": "/goal_pose",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "foxglovePanelTitle": "Runway Map & Live Path (2D Top-Down)"
+    },
+    "Image!camera": {
+      "imageMode": {
+        "imageTopic": "/camera/image_raw/compressed"
+      },
+      "foxglovePanelTitle": "Live Camera Feed"
+    },
+    "Image!gg_hud": {
+      "imageMode": {
+        "imageTopic": "/ugv/gg_diagram/compressed"
+      },
+      "foxglovePanelTitle": "GG / Tilt Diagram (Locked)"
+    },
+    "Image!gg_hud_2": {
+      "imageMode": {
+        "imageTopic": "/ugv/gg_diagram/compressed"
+      },
+      "foxglovePanelTitle": "GG / Tilt Diagram (Locked)"
+    },
+    "Image!telemetry_hud": {
+      "imageMode": {
+        "imageTopic": "/ugv/telemetry_hud/compressed"
+      },
+      "foxglovePanelTitle": "Live Telemetry"
+    },
+    "Indicator!mode": {
+      "path": "/stm32/state.data[0]",
+      "style": "background",
+      "fallbackColor": "#475569",
+      "fallbackLabel": "OFFLINE",
+      "rules": [
+        {
+          "operator": "=",
+          "rawValue": "0",
+          "color": "#10b981",
+          "label": "AUTO"
+        },
+        {
+          "operator": "=",
+          "rawValue": "1",
+          "color": "#3b82f6",
+          "label": "MANUAL"
+        }
+      ],
+      "foxglovePanelTitle": "Control Mode"
+    },
+    "Publish!mode_toggle": {
+      "topicName": "/stm32/mode_cmd",
+      "datatype": "std_msgs/msg/UInt8",
+      "buttonText": "Auto / Manual",
+      "buttonTooltip": "Switch between AUTO and MANUAL mode",
+      "buttonColor": "#3b82f6",
+      "advancedView": false,
+      "value": "{\n  \"data\": 2\n}",
+      "foxglovePanelTitle": "Mode Switch"
+    },
+    "Publish!imu_cal": {
+      "topicName": "/stm32/imu_cal",
+      "datatype": "std_msgs/msg/UInt8",
+      "buttonText": "Calibrate IMU",
+      "buttonTooltip": "Zero IMU orientation on level ground",
+      "buttonColor": "#10b981",
+      "advancedView": false,
+      "value": "{\n  \"data\": 1\n}",
+      "foxglovePanelTitle": "IMU Tare"
+    },
+    "Publish!path_reset": {
+      "topicName": "/ugv/path_reset",
+      "datatype": "std_msgs/msg/Empty",
+      "buttonText": "Reset Path",
+      "buttonTooltip": "Clear recorded /ugv/path trail",
+      "buttonColor": "#f59e0b",
+      "advancedView": false,
+      "value": "{}",
+      "foxglovePanelTitle": "Path Reset"
+    },
+    "RawMessages!batt_num": {
+      "topicPath": "/battery_state.percentage",
+      "diffEnabled": false,
+      "showFullMessageForDiff": false,
+      "fontSize": 26,
+      "foxglovePanelTitle": "Battery (0-1)"
+    },
+    "RawMessages!rpm_num": {
+      "topicPath": "/stm32/state.data[4]",
+      "diffEnabled": false,
+      "showFullMessageForDiff": false,
+      "fontSize": 26,
+      "foxglovePanelTitle": "Speed (RPM)"
+    },
+    "RawMessages!curr_num": {
+      "topicPath": "/battery_state.current",
+      "diffEnabled": false,
+      "showFullMessageForDiff": false,
+      "fontSize": 26,
+      "foxglovePanelTitle": "Current (A)"
+    },
+    "RawMessages!temp_num": {
+      "topicPath": "/battery_state.temperature",
+      "diffEnabled": false,
+      "showFullMessageForDiff": false,
+      "fontSize": 26,
+      "foxglovePanelTitle": "BMS Temp (°C)"
+    },
+    "Teleop!drive": {
+      "topic": "/cmd_vel",
+      "publishRate": 10,
+      "upButton": { "field": "linear-x", "value": 0.3 },
+      "downButton": { "field": "linear-x", "value": -0.3 },
+      "leftButton": { "field": "angular-z", "value": 0.6 },
+      "rightButton": { "field": "angular-z", "value": -0.6 },
+      "foxglovePanelTitle": "Manual Teleop (/cmd_vel)"
+    },
+    "Gauge!batt": {
+      "path": "/battery_state.percentage",
+      "minValue": 0,
+      "maxValue": 1,
+      "colorMap": "red-yellow-green",
+      "colorMode": "colormap",
+      "reverse": false,
+      "foxglovePanelTitle": "Battery (%)"
+    },
+    "Gauge!rpm": {
+      "path": "/stm32/state.data[4]",
+      "minValue": -60,
+      "maxValue": 60,
+      "colorMap": "turbo",
+      "colorMode": "gradient",
+      "gradient": ["#38bdf8", "#6366f1"],
+      "reverse": false,
+      "foxglovePanelTitle": "Wheel Speed (RPM)"
+    },
+    "Gauge!curr": {
+      "path": "/battery_state.current",
+      "minValue": 0,
+      "maxValue": 40,
+      "colorMode": "gradient",
+      "gradient": ["#10b981", "#f43f5e"],
+      "reverse": false,
+      "foxglovePanelTitle": "Current Draw (A)"
+    },
+    "Gauge!temp": {
+      "path": "/battery_state.temperature",
+      "minValue": 15,
+      "maxValue": 60,
+      "colorMode": "gradient",
+      "gradient": ["#38bdf8", "#f43f5e"],
+      "reverse": false,
+      "foxglovePanelTitle": "BMS Temp (°C)"
+    },
+    "Plot!imu_accel": {
+      "paths": [
+        { "value": "/imu/data.linear_acceleration.x", "enabled": true, "timestampMethod": "receiveTime", "label": "ax (m/s²)", "color": "#38bdf8" },
+        { "value": "/imu/data.linear_acceleration.y", "enabled": true, "timestampMethod": "receiveTime", "label": "ay (m/s²)", "color": "#f97316" },
+        { "value": "/imu/data.linear_acceleration.z", "enabled": true, "timestampMethod": "receiveTime", "label": "az (m/s²)", "color": "#a855f7" }
+      ],
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "followingViewWidth": 30,
+      "foxglovePanelTitle": "IMU Linear Acceleration (m/s²)"
+    },
+    "Plot!imu_yaw_rpm": {
+      "paths": [
+        { "value": "/stm32/state.data[4]", "enabled": true, "timestampMethod": "receiveTime", "label": "Left RPM", "color": "#38bdf8" },
+        { "value": "/stm32/state.data[5]", "enabled": true, "timestampMethod": "receiveTime", "label": "Right RPM", "color": "#10b981" },
+        { "value": "/imu/data.angular_velocity.z", "enabled": true, "timestampMethod": "receiveTime", "label": "Yaw Rate (rad/s)", "color": "#f43f5e" }
+      ],
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "followingViewWidth": 30,
+      "foxglovePanelTitle": "Wheel RPM & Yaw Rate"
+    },
+    "Plot!bms_curr": {
+      "paths": [
+        { "value": "/battery_state.current", "enabled": true, "timestampMethod": "receiveTime", "label": "Current (A)", "color": "#f59e0b" },
+        { "value": "/battery_state.voltage", "enabled": true, "timestampMethod": "receiveTime", "label": "Voltage (V)", "color": "#10b981" }
+      ],
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "followingViewWidth": 60,
+      "foxglovePanelTitle": "BMS Voltage & Current Draw"
+    },
+    "Indicator!drive_state": {
+      "path": "/stm32/state.data[1]",
+      "style": "background",
+      "fallbackColor": "#475569",
+      "fallbackLabel": "UNKNOWN",
+      "rules": [
+        { "operator": "=", "rawValue": "0", "color": "#64748b", "label": "INIT" },
+        { "operator": "=", "rawValue": "1", "color": "#f59e0b", "label": "STOPPED" },
+        { "operator": "=", "rawValue": "2", "color": "#10b981", "label": "RUNNING" },
+        { "operator": "=", "rawValue": "3", "color": "#ef4444", "label": "E-STOP" },
+        { "operator": "=", "rawValue": "4", "color": "#dc2626", "label": "FAULT" }
+      ],
+      "foxglovePanelTitle": "Drive State"
+    },
+    "Indicator!ros_conn": {
+      "path": "/stm32/state.data[2]",
+      "style": "background",
+      "fallbackColor": "#475569",
+      "fallbackLabel": "NO DATA",
+      "rules": [
+        { "operator": "=", "rawValue": "1", "color": "#10b981", "label": "micro-ROS OK" },
+        { "operator": "=", "rawValue": "0", "color": "#ef4444", "label": "DISCONNECTED" }
+      ],
+      "foxglovePanelTitle": "micro-ROS Link"
+    },
+    "Indicator!bms_ok": {
+      "path": "/stm32/state.data[10]",
+      "style": "background",
+      "fallbackColor": "#475569",
+      "fallbackLabel": "NO DATA",
+      "rules": [
+        { "operator": "=", "rawValue": "1", "color": "#10b981", "label": "BMS OK" },
+        { "operator": "=", "rawValue": "0", "color": "#ef4444", "label": "BMS FAULT" }
+      ],
+      "foxglovePanelTitle": "BMS Health"
+    },
+    "Indicator!motor_fault": {
+      "path": "/stm32/state.data[8]",
+      "style": "background",
+      "fallbackColor": "#475569",
+      "fallbackLabel": "NO DATA",
+      "rules": [
+        { "operator": "=", "rawValue": "0", "color": "#10b981", "label": "MOTORS OK" },
+        { "operator": ">", "rawValue": "0", "color": "#ef4444", "label": "MOTOR FAULT" }
+      ],
+      "foxglovePanelTitle": "Motor Drivers"
+    },
+    "RawMessages!state_raw": {
+      "topicPath": "/stm32/state",
+      "foxglovePanelTitle": "STM32 State (/stm32/state)"
+    },
+    "RawMessages!bms_raw": {
+      "topicPath": "/battery_state",
+      "foxglovePanelTitle": "BMS Telemetry (/battery_state)"
+    },
+    "RawMessages!imu_raw": {
+      "topicPath": "/imu/data",
+      "foxglovePanelTitle": "BNO085 IMU (/imu/data)"
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": "Tab!ops_root"
+}

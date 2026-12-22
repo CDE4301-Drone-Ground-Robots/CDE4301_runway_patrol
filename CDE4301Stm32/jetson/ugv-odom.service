@@ -1,0 +1,15 @@
+[Unit]
+Description=FOD Hunter Wheel Odometry & Path Publisher (/odom, /ugv/path)
+After=network-online.target micro-ros-agent.service
+
+[Service]
+Type=simple
+User=asi406
+Environment=ROS_DOMAIN_ID=42
+Environment=RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+ExecStart=/bin/bash -c "source /opt/ros/jazzy/setup.bash && source /home/asi406/ugv_ws/install/setup.bash && exec ros2 run runway_navigation stm32_odom_node --ros-args -p publish_tf:=true"
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

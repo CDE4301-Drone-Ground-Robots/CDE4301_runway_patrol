@@ -1,0 +1,358 @@
+{
+  "configById": {
+    "Tab!left_top": {
+      "activeTabIdx": 0,
+      "tabs": [
+        {
+          "title": "3D Route & Path",
+          "layout": "3D!path3d"
+        },
+        {
+          "title": "Live Camera",
+          "layout": "Image!camera"
+        }
+      ]
+    },
+    "3D!path3d": {
+      "cameraState": {
+        "perspective": true,
+        "distance": 6.5,
+        "phi": 42,
+        "thetaOffset": 30,
+        "targetOffset": [1.5, 0.5, 0],
+        "target": [0, 0, 0],
+        "targetOrientation": [0, 0, 0, 1],
+        "fovy": 45,
+        "near": 0.01,
+        "far": 5000
+      },
+      "followMode": "follow-none",
+      "followTf": "odom",
+      "scene": {
+        "backgroundColor": "#14161a"
+      },
+      "transforms": {
+        "editable": false,
+        "showLabel": true,
+        "axisScale": 0.45
+      },
+      "topics": {
+        "/ugv/path": {
+          "visible": true,
+          "lineWidth": 0.06,
+          "gradient": [
+            "#38bdf8",
+            "#6366f1"
+          ]
+        },
+        "/odom": {
+          "visible": true
+        }
+      },
+      "layers": {
+        "grid": {
+          "visible": true,
+          "frameLocked": true,
+          "label": "Grid",
+          "instanceId": "grid",
+          "layerId": "foxglove.Grid",
+          "size": 12,
+          "divisions": 24,
+          "lineWidth": 1,
+          "color": "#334155",
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0]
+        },
+        "urdf": {
+          "visible": true,
+          "frameLocked": true,
+          "label": "UGV Model",
+          "instanceId": "urdf",
+          "layerId": "foxglove.Urdf",
+          "sourceType": "topic",
+          "topic": "/robot_description"
+        }
+      },
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "foxglovePanelTitle": "3D Encoder Path (/ugv/path)"
+    },
+    "Image!camera": {
+      "cameraState": {
+        "distance": 20,
+        "perspective": true,
+        "phi": 60,
+        "target": [0, 0, 0],
+        "targetOffset": [0, 0, 0],
+        "targetOrientation": [0, 0, 0, 1],
+        "thetaOffset": 45,
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {},
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "imageMode": {
+        "imageTopic": "/camera/image_raw/compressed"
+      },
+      "foxglovePanelTitle": "Live Camera"
+    },
+    "3D!gg": {
+      "cameraState": {
+        "perspective": false,
+        "distance": 3.0,
+        "phi": 0.1,
+        "thetaOffset": 0,
+        "targetOffset": [0, 0, 0],
+        "target": [0, 0, 0],
+        "targetOrientation": [0, 0, 0, 1],
+        "fovy": 45,
+        "near": 0.01,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "followTf": "imu_link",
+      "scene": {
+        "backgroundColor": "#14161a"
+      },
+      "transforms": {
+        "editable": false,
+        "showLabel": false
+      },
+      "topics": {
+        "/studio_script/gg_diagram": {
+          "visible": true
+        }
+      },
+      "layers": {},
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "foxglovePanelTitle": "GG / Tilt Diagram (Pitch / Roll °)"
+    },
+    "Publish!imu_cal": {
+      "topicName": "/stm32/imu_cal",
+      "datatype": "std_msgs/msg/UInt8",
+      "buttonText": "Calibrate / Zero IMU",
+      "buttonTooltip": "Sets current robot orientation as 0° Pitch / 0° Roll",
+      "buttonColor": "#0ea5e9",
+      "advancedView": false,
+      "value": "{\n  \"data\": 1\n}",
+      "foxglovePanelTitle": "IMU Calibration"
+    },
+    "Indicator!mode": {
+      "path": "/stm32/state.data[0]",
+      "style": "background",
+      "fallbackColor": "#475569",
+      "fallbackLabel": "OFFLINE",
+      "rules": [
+        {
+          "operator": "=",
+          "rawValue": "0",
+          "color": "#0ea5e9",
+          "label": "AUTO (ROS)"
+        },
+        {
+          "operator": "=",
+          "rawValue": "1",
+          "color": "#6366f1",
+          "label": "GAMEPAD (GameSir)"
+        }
+      ],
+      "foxglovePanelTitle": "Control Mode"
+    },
+    "Publish!mode_toggle": {
+      "topicName": "/stm32/mode_cmd",
+      "datatype": "std_msgs/msg/UInt8",
+      "buttonText": "Toggle Auto / Gamepad",
+      "buttonTooltip": "Switches between AUTO (ROS) and GAMEPAD (GameSir)",
+      "buttonColor": "#0ea5e9",
+      "advancedView": false,
+      "value": "{\n  \"data\": 2\n}",
+      "foxglovePanelTitle": "Mode Switch"
+    },
+    "Gauge!soc": {
+      "path": "/studio_script/battery_pct_num.data",
+      "minValue": 0,
+      "maxValue": 100,
+      "colorMap": "turbo",
+      "colorMode": "gradient",
+      "gradient": [
+        "#f43f5e",
+        "#38bdf8"
+      ],
+      "reverse": false,
+      "foxglovePanelTitle": "Battery (%)"
+    },
+    "Gauge!speed": {
+      "path": "/studio_script/speed_rpm_num.data",
+      "minValue": 0,
+      "maxValue": 400,
+      "colorMap": "turbo",
+      "colorMode": "gradient",
+      "gradient": [
+        "#38bdf8",
+        "#f43f5e"
+      ],
+      "reverse": false,
+      "foxglovePanelTitle": "Wheel Speed (RPM)"
+    },
+    "Gauge!current": {
+      "path": "/studio_script/current_abs_num.data",
+      "minValue": 0,
+      "maxValue": 50,
+      "colorMap": "turbo",
+      "colorMode": "gradient",
+      "gradient": [
+        "#38bdf8",
+        "#f43f5e"
+      ],
+      "reverse": false,
+      "foxglovePanelTitle": "Current Draw (A)"
+    },
+    "Gauge!temp": {
+      "path": "/battery_state.temperature",
+      "minValue": 0,
+      "maxValue": 70,
+      "colorMap": "turbo",
+      "colorMode": "gradient",
+      "gradient": [
+        "#38bdf8",
+        "#f43f5e"
+      ],
+      "reverse": false,
+      "foxglovePanelTitle": "BMS Temp (°C)"
+    },
+    "RawMessages!readout": {
+      "topicPath": "/studio_script/telemetry_bar.data",
+      "diffEnabled": false,
+      "showFullMessageForDiff": false,
+      "expansion": "all",
+      "fontSize": 22,
+      "foxglovePanelTitle": "Live Telemetry Values"
+    },
+    "Teleop!drive": {
+      "topic": "/cmd_vel",
+      "publishRate": 10,
+      "upButton": {
+        "field": "linear-x",
+        "value": 0.25
+      },
+      "downButton": {
+        "field": "linear-x",
+        "value": -0.25
+      },
+      "leftButton": {
+        "field": "angular-z",
+        "value": 0.4
+      },
+      "rightButton": {
+        "field": "angular-z",
+        "value": -0.4
+      },
+      "foxglovePanelTitle": "Motor Control (/cmd_vel)"
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {
+    "battery_pct_num": {
+      "name": "/studio_script/battery_pct_num",
+      "sourceCode": "import { Input } from \"./types\";\n\nexport const inputs = [\"/battery_state\"];\nexport const output = \"/studio_script/battery_pct_num\";\n\nexport default function node(event: Input<\"/battery_state\">): { data: number } {\n  return { data: Math.round((event.message.percentage ?? 0) * 100) };\n}\n"
+    },
+    "speed_rpm_num": {
+      "name": "/studio_script/speed_rpm_num",
+      "sourceCode": "import { Input } from \"./types\";\n\nexport const inputs = [\"/stm32/state\"];\nexport const output = \"/studio_script/speed_rpm_num\";\n\nexport default function node(event: Input<\"/stm32/state\">): { data: number } {\n  const d = event.message.data ?? [];\n  const l = Math.abs(d[4] ?? 0);\n  const r = Math.abs(d[5] ?? 0);\n  return { data: Math.round((l + r) / 2) };\n}\n"
+    },
+    "current_abs_num": {
+      "name": "/studio_script/current_abs_num",
+      "sourceCode": "import { Input } from \"./types\";\n\nexport const inputs = [\"/battery_state\"];\nexport const output = \"/studio_script/current_abs_num\";\n\nexport default function node(event: Input<\"/battery_state\">): { data: number } {\n  const c = Math.abs(event.message.current ?? 0);\n  return { data: Math.round(c * 10) / 10 };\n}\n"
+    },
+    "telemetry_bar": {
+      "name": "/studio_script/telemetry_bar",
+      "sourceCode": "import { Input } from \"./types\";\n\nexport const inputs = [\"/battery_state\", \"/stm32/state\"];\nexport const output = \"/studio_script/telemetry_bar\";\n\nlet pct = 0;\nlet cur = 0;\nlet temp = 0;\nlet rpmL = 0;\nlet rpmR = 0;\n\nexport default function node(event: Input<\"/battery_state\"> | Input<\"/stm32/state\">): { data: string } {\n  if (event.topic === \"/battery_state\") {\n    const m = event.message as any;\n    pct = Math.round((m.percentage ?? 0) * 100);\n    cur = Math.round(Math.abs(m.current ?? 0) * 10) / 10;\n    temp = Math.round((m.temperature ?? 0) * 10) / 10;\n  } else if (event.topic === \"/stm32/state\") {\n    const d = (event.message as any).data ?? [];\n    rpmL = d[4] ?? 0;\n    rpmR = d[5] ?? 0;\n  }\n  return { data: `Batt: ${pct}%   |   RPM: L ${rpmL} / R ${rpmR}   |   Curr: ${cur.toFixed(1)} A   |   Temp: ${temp.toFixed(1)} °C` };\n}\n"
+    },
+    "gg_diagram_scene": {
+      "name": "/studio_script/gg_diagram",
+      "sourceCode": "import { Input, Message } from \"./types\";\n\nexport const inputs = [\"/imu/data\"];\nexport const output = \"/studio_script/gg_diagram\";\n\nconst MAX_DEG = 30.0;\n\nfunction makeCircle(radius: number, segs: number) {\n  const pts = [];\n  for (let i = 0; i <= segs; i++) {\n    const a = (i / segs) * Math.PI * 2;\n    pts.push({ x: Math.cos(a) * radius, y: Math.sin(a) * radius, z: 0.01 });\n  }\n  return pts;\n}\n\nfunction fmtSigned(v: number): string {\n  const sign = v >= 0 ? \"+\" : \"-\";\n  return `${sign}${Math.abs(v).toFixed(1)}°`;\n}\n\nexport default function node(event: Input<\"/imu/data\">): Message<\"foxglove.SceneUpdate\"> {\n  const q = event.message.orientation ?? { x: 0, y: 0, z: 0, w: 1 };\n  const stamp = event.message.header?.stamp ?? { sec: 0, nsec: 0 };\n\n  const sinr = 2 * (q.w * q.x + q.y * q.z);\n  const cosr = 1 - 2 * (q.x * q.x + q.y * q.y);\n  const rollDeg = Math.atan2(sinr, cosr) * (180 / Math.PI);\n\n  const sinp = Math.max(-1, Math.min(1, 2 * (q.w * q.y - q.z * q.x)));\n  const pitchDeg = Math.asin(sinp) * (180 / Math.PI);\n\n  let gx = rollDeg / MAX_DEG;\n  let gy = pitchDeg / MAX_DEG;\n  const mag = Math.hypot(gx, gy);\n  if (mag > 1.0) {\n    gx /= mag;\n    gy /= mag;\n  }\n\n  const warn = Math.hypot(rollDeg, pitchDeg) > 20.0;\n  const dotColor = warn\n    ? { r: 0.96, g: 0.25, b: 0.37, a: 1.0 }\n    : { r: 0.22, g: 0.74, b: 0.97, a: 1.0 };\n\n  const idPose = { position: { x: 0, y: 0, z: 0 }, orientation: { x: 0, y: 0, z: 0, w: 1 } };\n  const ringCol = { r: 0.82, g: 0.85, b: 0.90, a: 0.75 };\n  const outerCol = { r: 0.95, g: 0.97, b: 1.0, a: 0.95 };\n\n  return {\n    deletions: [],\n    entities: [\n      {\n        timestamp: { sec: stamp.sec ?? 0, nsec: (stamp as any).nanosec ?? (stamp as any).nsec ?? 0 },\n        frame_id: \"imu_link\",\n        id: \"gg_diagram_entity\",\n        lifetime: { sec: 0, nsec: 0 },\n        frame_locked: true,\n        metadata: [],\n        cylinders: [\n          {\n            pose: { position: { x: 0, y: 0, z: -0.01 }, orientation: { x: 0, y: 0, z: 0, w: 1 } },\n            size: { x: 2.0, y: 2.0, z: 0.005 },\n            bottom_scale: 1,\n            top_scale: 1,\n            color: { r: 0.32, g: 0.34, b: 0.38, a: 0.55 }\n          },\n          {\n            pose: { position: { x: gx, y: gy, z: 0.03 }, orientation: { x: 0, y: 0, z: 0, w: 1 } },\n            size: { x: 0.22, y: 0.22, z: 0.02 },\n            bottom_scale: 1,\n            top_scale: 1,\n            color: dotColor\n          }\n        ],\n        lines: [\n          { type: 1, pose: idPose, thickness: 0.022, scale_invariant: false, points: makeCircle(1.0, 64), color: outerCol, colors: [], indices: [] },\n          { type: 1, pose: idPose, thickness: 0.012, scale_invariant: false, points: makeCircle(0.667, 64), color: ringCol, colors: [], indices: [] },\n          { type: 1, pose: idPose, thickness: 0.012, scale_invariant: false, points: makeCircle(0.333, 64), color: ringCol, colors: [], indices: [] },\n          { type: 0, pose: idPose, thickness: 0.014, scale_invariant: false, points: [{ x: -1.0, y: 0, z: 0.01 }, { x: 1.0, y: 0, z: 0.01 }, { x: 0, y: -1.0, z: 0.01 }, { x: 0, y: 1.0, z: 0.01 }], color: outerCol, colors: [], indices: [] }\n        ],\n        texts: [\n          {\n            pose: { position: { x: 0, y: 1.18, z: 0.04 }, orientation: { x: 0, y: 0, z: 0, w: 1 } },\n            billboard: true,\n            font_size: 16,\n            scale_invariant: true,\n            color: { r: 1, g: 1, b: 1, a: 1 },\n            text: `P ${fmtSigned(pitchDeg)}`\n          },\n          {\n            pose: { position: { x: 1.24, y: 0, z: 0.04 }, orientation: { x: 0, y: 0, z: 0, w: 1 } },\n            billboard: true,\n            font_size: 16,\n            scale_invariant: true,\n            color: { r: 1, g: 1, b: 1, a: 1 },\n            text: `R ${fmtSigned(rollDeg)}`\n          }\n        ],\n        arrows: [],\n        cubes: [],\n        spheres: [],\n        triangles: [],\n        models: []\n      }\n    ]\n  };\n}\n"
+    }
+  },
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "direction": "row",
+    "splitPercentage": 48,
+    "first": {
+      "direction": "column",
+      "splitPercentage": 56,
+      "first": "Tab!left_top",
+      "second": {
+        "direction": "column",
+        "splitPercentage": 80,
+        "first": "3D!gg",
+        "second": "Publish!imu_cal"
+      }
+    },
+    "second": {
+      "direction": "column",
+      "splitPercentage": 13,
+      "first": {
+        "direction": "row",
+        "splitPercentage": 60,
+        "first": "Indicator!mode",
+        "second": "Publish!mode_toggle"
+      },
+      "second": {
+        "direction": "column",
+        "splitPercentage": 54,
+        "first": {
+          "direction": "column",
+          "splitPercentage": 78,
+          "first": {
+            "direction": "column",
+            "splitPercentage": 50,
+            "first": {
+              "direction": "row",
+              "splitPercentage": 50,
+              "first": "Gauge!soc",
+              "second": "Gauge!speed"
+            },
+            "second": {
+              "direction": "row",
+              "splitPercentage": 50,
+              "first": "Gauge!current",
+              "second": "Gauge!temp"
+            }
+          },
+          "second": "RawMessages!readout"
+        },
+        "second": "Teleop!drive"
+      }
+    }
+  }
+}

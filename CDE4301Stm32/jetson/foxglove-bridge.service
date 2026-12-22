@@ -1,0 +1,17 @@
+[Unit]
+Description=ROS 2 Foxglove WebSocket Bridge (port 8765)
+After=network-online.target stm32-serial-bridge.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=asi406
+Group=asi406
+Environment=ROS_DOMAIN_ID=42
+Environment=RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+ExecStart=/bin/bash -c "source /opt/ros/jazzy/setup.bash && exec ros2 launch foxglove_bridge foxglove_bridge_launch.xml"
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

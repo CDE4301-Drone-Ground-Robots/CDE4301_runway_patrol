@@ -22,3 +22,12 @@ __pycache__/
 
 # Backup and temporary files
 *.bak
+
+# Cloned / prebuilt micro-ROS libraries (re-fetchable)
+micro_ros_stm32cubemx_utils/
+micro_ros_prebuilt/
+
+# Foxglove extension build artifacts
+foxglove-extensions/node_modules/
+foxglove-extensions/dist/
+__pycache__/

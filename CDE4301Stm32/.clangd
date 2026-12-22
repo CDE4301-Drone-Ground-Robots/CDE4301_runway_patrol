@@ -1,6 +1,24 @@
 CompileFlags:
   Add:
+    - "--target=arm-none-eabi"
     - "-Wno-format"
+    - "-DSTM32F4"
+    - "-DSTM32F446xx"
+    - "-DUSE_HAL_DRIVER"
+    - "-ICore/Inc"
+    - "-ICore/Src"
+    - "-IDrivers/STM32F4xx_HAL_Driver/Inc"
+    - "-IDrivers/STM32F4xx_HAL_Driver/Inc/Legacy"
+    - "-IDrivers/CMSIS/Device/ST/STM32F4xx/Include"
+    - "-IDrivers/CMSIS/Include"
+    - "-IC:/Users/shado/.platformio/packages/framework-stm32cubef4/Drivers/STM32F4xx_HAL_Driver/Inc"
+    - "-IC:/Users/shado/.platformio/packages/framework-stm32cubef4/Drivers/CMSIS/Device/ST/STM32F4xx/Include"
+    - "-IC:/Users/shado/.platformio/packages/framework-stm32cubef4/Drivers/CMSIS/Include"
+    - "-isystemC:/Users/shado/.platformio/packages/toolchain-gccarmnoneeabi/arm-none-eabi/include"
+    - "-isystemC:/Users/shado/.platformio/packages/toolchain-gccarmnoneeabi/lib/gcc/arm-none-eabi/7.2.1/include"
+    - "-isystemC:/Users/shado/.platformio/packages/toolchain-gccarmnoneeabi/lib/gcc/arm-none-eabi/7.2.1/include-fixed"
+  Remove:
+    - "-Wl,*"
 
 Diagnostics:
   Suppress:

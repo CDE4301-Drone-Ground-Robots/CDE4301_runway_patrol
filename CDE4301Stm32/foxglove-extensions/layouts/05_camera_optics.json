@@ -1,0 +1,32 @@
+{
+  "configById": {
+    "fod-hunter-gcs.FOD Hunter: Status Bar!top": {
+      "stateTopic": "/stm32/state",
+      "batteryTopic": "/battery_state",
+      "odomTopic": "/odom"
+    },
+    "Image!cam5": {
+      "imageMode": {
+        "imageTopic": "/camera/image_raw/compressed"
+      },
+      "foxglovePanelTitle": "Live Camera Feed (/camera/image_raw/compressed)"
+    },
+    "Parameters!cam_params5": {
+      "title": "Camera & Optics Controls (/camera_stream_node)"
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": { "speed": 1 },
+  "layout": {
+    "direction": "column",
+    "splitPercentage": 8,
+    "first": "fod-hunter-gcs.FOD Hunter: Status Bar!top",
+    "second": {
+      "direction": "row",
+      "splitPercentage": 68,
+      "first": "Image!cam5",
+      "second": "Parameters!cam_params5"
+    }
+  }
+}
